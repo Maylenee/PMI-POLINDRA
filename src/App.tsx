@@ -25,6 +25,12 @@ export default function App() {
     document.title = `${name} · PMI Polindra`;
   }, [tab]);
 
+  // Tab "Tanya PMI" dan "Sebaran" muat satu layar: halaman tidak boleh scroll (hanya daftar di dalam kartu yang scroll).
+  useEffect(() => {
+    document.documentElement.classList.toggle("fit", tab === "chat" || tab === "map");
+    return () => document.documentElement.classList.remove("fit");
+  }, [tab]);
+
   if (tab === "admin") return <Suspense fallback={null}><Admin onExit={() => setTab("chat")} /></Suspense>;
 
   return (
@@ -53,7 +59,7 @@ export default function App() {
 
       <main>
         <Suspense fallback={<div className="page muted">Memuat…</div>}>
-          {tab === "chat" && <div className="page"><Chat /></div>}
+          {tab === "chat" && <div className="page page--fit"><Chat /></div>}
           {tab === "map" && <MapView />}
           {tab === "pembimbing" && <Pembimbing />}
           {tab === "seminar" && <Seminar />}

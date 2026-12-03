@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
-import "leaflet/dist/leaflet.css";
 import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { PRODI_LABEL, usePmiData, type Industri } from "../data";
 
@@ -88,7 +87,7 @@ export function MapView() {
   };
 
   return (
-    <div className="page">
+    <div className="page page--fit">
       <PageHead title="Sebaran Industri" lead={`${data.industri.length} industri mitra, ${data.mahasiswa.length} mahasiswa peserta PMI.`} />
       <div className="map-layout">
         <div className="card map-list">{group("eksisting", "Mitra eksisting")}{group("baru", "Mitra baru")}</div>

@@ -211,7 +211,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .dot--busy { animation: blink 1s steps(2, start) infinite; }
 @keyframes blink { 50% { background: var(--orange-500); } }
 
-.chat-scroll { flex: 1; overflow-y: auto; padding: 20px 18px; display: flex; flex-direction: column; gap: 20px; }
+.chat-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 18px; display: flex; flex-direction: column; gap: 20px; }
 
 .msg { display: flex; flex-direction: column; gap: 6px; max-width: 88%; }
 .msg--user { align-self: flex-end; align-items: flex-end; }
@@ -297,6 +297,26 @@ tbody tr:last-child td { border-bottom: 0; }
 .kb-meta { font-family: var(--font-mono); font-size: 12px; color: var(--ink-soft); margin-top: 3px; }
 .kb-foot { padding: 10px 16px; border-top: 2px solid var(--line); font-size: 12px; color: var(--ink-soft); }
 
+/* ── Mode muat-satu-layar (tab Tanya PMI): tanpa scroll halaman ── */
+html.fit, html.fit body { height: 100dvh; overflow: hidden; }
+html.fit #root { height: 100dvh; min-height: 0; }
+html.fit main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.page--fit { padding-top: 16px; padding-bottom: 16px; min-height: 0; display: flex; flex-direction: column; }
+.page--fit .chat-layout { flex: 1; min-height: 0; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
+.page--fit .chat { height: 100%; min-height: 0; }
+.page--fit .page-head { flex: none; margin-bottom: 12px; }
+.page--fit .page-title { font-size: 22px; }
+.page--fit .map-layout { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+.page--fit .map-box { height: 100%; min-height: 0; }
+.page--fit .map-list { max-height: 100%; min-height: 0; }
+.page--fit .kb { position: static; align-self: start; max-height: 100%; overflow-y: auto; }
+@media (max-height: 720px) {
+  .page--fit .page-lead { display: none; }
+  .start h2 { font-size: 21px; }
+  .steps { margin-top: 12px; gap: 8px; }
+  .start .muted { font-size: 14px; }
+}
+
 /* ══ SEBARAN (peta) ═════════════════════════════════════════ */
 .map-layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; }
 .map-box { height: calc(100dvh - var(--header-h) - 140px); min-height: 420px; border: 2px solid var(--line); border-radius: var(--r); box-shadow: var(--hard); }
@@ -365,6 +385,8 @@ tbody tr:last-child td { border-bottom: 0; }
   .chat-layout { grid-template-columns: 1fr; }
   .kb { position: static; }
   .chat { height: calc(100dvh - var(--header-h) - 40px); }
+  .page--fit .kb { display: none; }
+  .page--fit .map-layout { grid-template-rows: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; }
   .map-layout { grid-template-columns: 1fr; }
   .map-list { max-height: 280px; min-height: 0; }
   .map-box { height: 380px; min-height: 0; }
@@ -386,6 +408,7 @@ tbody tr:last-child td { border-bottom: 0; }
   .brand-sub { display: none; }
   .brand-name { font-size: 17px; }
   .page { padding: 20px 14px 40px; }
+  .page--fit { padding: 10px 14px; }
   .page-title { font-size: 23px; }
   .msg { max-width: 96%; }
 }
