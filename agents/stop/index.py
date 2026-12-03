@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from .._agent import parse_body
+from .._auth import parse_body
 
 
 async def handler(context: Any):

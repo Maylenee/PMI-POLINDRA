@@ -3,7 +3,8 @@
 from typing import Any, AsyncGenerator
 
 from .. import _rag
-from .._agent import parse_body, sse, stream_chat
+from .._agent import sse, stream_chat
+from .._auth import parse_body
 
 
 async def handler(context: Any) -> AsyncGenerator[str, None]:
