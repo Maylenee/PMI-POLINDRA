@@ -1,0 +1,549 @@
+{
+ "industri": [
+  {
+   "id": "i1",
+   "nama": "PT Teknologi Maju Nusantara",
+   "alamat": "Jl. Tuparev No. 10",
+   "kota": "Cirebon",
+   "kontak": "Budi Santoso",
+   "telepon": "081234567890",
+   "kuota": 6,
+   "tipe": "eksisting",
+   "lat": -6.7063,
+   "lng": 108.557
+  },
+  {
+   "id": "i2",
+   "nama": "CV Karya Digital Indramayu",
+   "alamat": "Jl. Jenderal Sudirman No. 25",
+   "kota": "Indramayu",
+   "kontak": "Sari Wulandari",
+   "telepon": "081234567891",
+   "kuota": 5,
+   "tipe": "eksisting",
+   "lat": -6.3264,
+   "lng": 108.32
+  },
+  {
+   "id": "i3",
+   "nama": "PT Aplikasi Cerdas Cirebon",
+   "alamat": "Jl. Siliwangi No. 88",
+   "kota": "Cirebon",
+   "kontak": "Dian Pertiwi",
+   "telepon": "081234567893",
+   "kuota": 5,
+   "tipe": "eksisting",
+   "lat": -6.732,
+   "lng": 108.5523
+  },
+  {
+   "id": "i4",
+   "nama": "PT Solusi Pintar Majalengka",
+   "alamat": "Jl. Raya Majalengka No. 5",
+   "kota": "Majalengka",
+   "kontak": "Agus Setiawan",
+   "telepon": "081234567892",
+   "kuota": 4,
+   "tipe": "baru",
+   "lat": -6.8364,
+   "lng": 108.2274
+  },
+  {
+   "id": "i5",
+   "nama": "Digital Kreasi Indo",
+   "alamat": "Jl. Pemuda No. 12",
+   "kota": "Indramayu",
+   "kontak": "Rizky Ramadhan",
+   "telepon": "081234567894",
+   "kuota": 4,
+   "tipe": "baru",
+   "lat": -6.3455,
+   "lng": 108.3312
+  },
+  {
+   "id": "i6",
+   "nama": "PT Data Kota Pintar",
+   "alamat": "Jl. Veteran No. 41",
+   "kota": "Kuningan",
+   "kontak": "Maya Lestari",
+   "telepon": "081234567895",
+   "kuota": 4,
+   "tipe": "eksisting",
+   "lat": -6.9759,
+   "lng": 108.4838
+  },
+  {
+   "id": "i7",
+   "nama": "CV Jaringan Sentosa",
+   "alamat": "Jl. Otista No. 7",
+   "kota": "Subang",
+   "kontak": "Hendri Kurniawan",
+   "telepon": "081234567896",
+   "kuota": 4,
+   "tipe": "eksisting",
+   "lat": -6.5694,
+   "lng": 107.76
+  },
+  {
+   "id": "i8",
+   "nama": "Pantura Software House",
+   "alamat": "Jl. Pantura Km 3",
+   "kota": "Indramayu",
+   "kontak": "Lina Maharani",
+   "telepon": "081234567897",
+   "kuota": 3,
+   "tipe": "baru",
+   "lat": -6.31,
+   "lng": 108.29
+  }
+ ],
+ "mahasiswa": [
+  {
+   "id": "m1",
+   "nama": "Ahmad Rizaldi",
+   "nim": "TI22001",
+   "kelas": "3A",
+   "prodi": "TI",
+   "industriId": "i1",
+   "pembimbingId": "p1",
+   "status": "diterima"
+  },
+  {
+   "id": "m2",
+   "nama": "Bunga Citra",
+   "nim": "TI22002",
+   "kelas": "2A",
+   "prodi": "TI",
+   "industriId": "i2",
+   "pembimbingId": "p1",
+   "status": "proses"
+  },
+  {
+   "id": "m3",
+   "nama": "Cahyo Nugroho",
+   "nim": "TI22003",
+   "kelas": "2A",
+   "prodi": "TI",
+   "industriId": "i3",
+   "pembimbingId": "p2",
+   "status": "diterima"
+  },
+  {
+   "id": "m4",
+   "nama": "Dewi Lestari",
+   "nim": "SIKC22004",
+   "kelas": "2B",
+   "prodi": "SIKC",
+   "industriId": "i4",
+   "pembimbingId": "p4",
+   "status": "diterima"
+  },
+  {
+   "id": "m5",
+   "nama": "Eko Prasetyo",
+   "nim": "SIKC22005",
+   "kelas": "3B",
+   "prodi": "SIKC",
+   "industriId": "i5",
+   "pembimbingId": "p4",
+   "status": "diterima"
+  },
+  {
+   "id": "m6",
+   "nama": "Fitri Handayani",
+   "nim": "TI22006",
+   "kelas": "3B",
+   "prodi": "TI",
+   "industriId": "i6",
+   "pembimbingId": "p1",
+   "status": "proses"
+  },
+  {
+   "id": "m7",
+   "nama": "Gilang Permana",
+   "nim": "TI22007",
+   "kelas": "2A",
+   "prodi": "TI",
+   "industriId": "i7",
+   "pembimbingId": "p1",
+   "status": "diterima"
+  },
+  {
+   "id": "m8",
+   "nama": "Hana Safira",
+   "nim": "TI22008",
+   "kelas": "2A",
+   "prodi": "TI",
+   "industriId": "i8",
+   "pembimbingId": "p3",
+   "status": "diterima"
+  },
+  {
+   "id": "m9",
+   "nama": "Indra Kusuma",
+   "nim": "SIKC22009",
+   "kelas": "2A",
+   "prodi": "SIKC",
+   "industriId": "i1",
+   "pembimbingId": "p4",
+   "status": "diterima"
+  },
+  {
+   "id": "m10",
+   "nama": "Joko Widodo",
+   "nim": "SIKC22010",
+   "kelas": "2B",
+   "prodi": "SIKC",
+   "industriId": "i2",
+   "pembimbingId": "p5",
+   "status": "diterima"
+  },
+  {
+   "id": "m11",
+   "nama": "Kartika Sari",
+   "nim": "TI22011",
+   "kelas": "2A",
+   "prodi": "TI",
+   "industriId": "i3",
+   "pembimbingId": "p3",
+   "status": "diterima"
+  },
+  {
+   "id": "m12",
+   "nama": "Lukman Hakim",
+   "nim": "TI22012",
+   "kelas": "2B",
+   "prodi": "TI",
+   "industriId": "i4",
+   "pembimbingId": "p1",
+   "status": "diterima"
+  },
+  {
+   "id": "m13",
+   "nama": "Maya Anggraini",
+   "nim": "TI22013",
+   "kelas": "2B",
+   "prodi": "TI",
+   "industriId": "i5",
+   "pembimbingId": "p2",
+   "status": "diterima"
+  },
+  {
+   "id": "m14",
+   "nama": "Nanda Pratama",
+   "nim": "SIKC22014",
+   "kelas": "2A",
+   "prodi": "SIKC",
+   "industriId": "i6",
+   "pembimbingId": "p6",
+   "status": "diterima"
+  },
+  {
+   "id": "m15",
+   "nama": "Olivia Nurjanah",
+   "nim": "SIKC22015",
+   "kelas": "2B",
+   "prodi": "SIKC",
+   "industriId": "i7",
+   "pembimbingId": "p5",
+   "status": "diterima"
+  },
+  {
+   "id": "m16",
+   "nama": "Putra Ramadhan",
+   "nim": "TI22016",
+   "kelas": "3B",
+   "prodi": "TI",
+   "industriId": "i8",
+   "pembimbingId": "p2",
+   "status": "diterima"
+  },
+  {
+   "id": "m17",
+   "nama": "Qori Aulia",
+   "nim": "TI22017",
+   "kelas": "3B",
+   "prodi": "TI",
+   "industriId": "i1",
+   "pembimbingId": "p2",
+   "status": "diterima"
+  },
+  {
+   "id": "m18",
+   "nama": "Rani Maulida",
+   "nim": "TI22018",
+   "kelas": "2B",
+   "prodi": "TI",
+   "industriId": "i2",
+   "pembimbingId": "p3",
+   "status": "proses"
+  },
+  {
+   "id": "m19",
+   "nama": "Slamet Hidayat",
+   "nim": "SIKC22019",
+   "kelas": "2A",
+   "prodi": "SIKC",
+   "industriId": "i3",
+   "pembimbingId": "p6",
+   "status": "diterima"
+  },
+  {
+   "id": "m20",
+   "nama": "Tika Wulandari",
+   "nim": "SIKC22020",
+   "kelas": "3B",
+   "prodi": "SIKC",
+   "industriId": "i4",
+   "pembimbingId": "p5",
+   "status": "proses"
+  },
+  {
+   "id": "m21",
+   "nama": "Umar Fauzan",
+   "nim": "TI22021",
+   "kelas": "3A",
+   "prodi": "TI",
+   "industriId": "i5",
+   "pembimbingId": "p3",
+   "status": "proses"
+  },
+  {
+   "id": "m22",
+   "nama": "Vina Amalia",
+   "nim": "TI22022",
+   "kelas": "2A",
+   "prodi": "TI",
+   "industriId": "i6",
+   "pembimbingId": "p3",
+   "status": "diterima"
+  },
+  {
+   "id": "m23",
+   "nama": "Wahyu Saputra",
+   "nim": "TI22023",
+   "kelas": "3A",
+   "prodi": "TI",
+   "industriId": "i7",
+   "pembimbingId": "p1",
+   "status": "proses"
+  },
+  {
+   "id": "m24",
+   "nama": "Yuni Kurniasih",
+   "nim": "SIKC22024",
+   "kelas": "3B",
+   "prodi": "SIKC",
+   "industriId": "i8",
+   "pembimbingId": "p4",
+   "status": "proses"
+  },
+  {
+   "id": "m25",
+   "nama": "Zainal Arifin",
+   "nim": "SIKC22025",
+   "kelas": "2A",
+   "prodi": "SIKC",
+   "industriId": "i1",
+   "pembimbingId": "p6",
+   "status": "diterima"
+  },
+  {
+   "id": "m26",
+   "nama": "Anisa Putri",
+   "nim": "TI22026",
+   "kelas": "3A",
+   "prodi": "TI",
+   "industriId": "i2",
+   "pembimbingId": "p2",
+   "status": "diterima"
+  },
+  {
+   "id": "m27",
+   "nama": "Bagas Wijaya",
+   "nim": "TI22027",
+   "kelas": "3B",
+   "prodi": "TI",
+   "industriId": "i3",
+   "pembimbingId": "p3",
+   "status": "proses"
+  },
+  {
+   "id": "m28",
+   "nama": "Citra Utami",
+   "nim": "TI22028",
+   "kelas": "2A",
+   "prodi": "TI",
+   "industriId": "i4",
+   "pembimbingId": "p1",
+   "status": "proses"
+  },
+  {
+   "id": "m29",
+   "nama": "Dimas Firmansyah",
+   "nim": "SIKC22029",
+   "kelas": "3B",
+   "prodi": "SIKC",
+   "industriId": "i5",
+   "pembimbingId": "p6",
+   "status": "diterima"
+  },
+  {
+   "id": "m30",
+   "nama": "Elsa Rahma",
+   "nim": "SIKC22030",
+   "kelas": "2A",
+   "prodi": "SIKC",
+   "industriId": "i6",
+   "pembimbingId": "p6",
+   "status": "proses"
+  },
+  {
+   "id": "m31",
+   "nama": "Fajar Hermawan",
+   "nim": "TI22031",
+   "kelas": "3B",
+   "prodi": "TI",
+   "industriId": "i7",
+   "pembimbingId": "p2",
+   "status": "proses"
+  },
+  {
+   "id": "m32",
+   "nama": "Galuh Salsabila",
+   "nim": "TI22032",
+   "kelas": "3A",
+   "prodi": "TI",
+   "industriId": "i1",
+   "pembimbingId": "p1",
+   "status": "proses"
+  }
+ ],
+ "pembimbing": [
+  {
+   "id": "p1",
+   "nama": "Dr. Ahmad Fauzi, M.Kom",
+   "nidn": "0401018801",
+   "prodi": "TI"
+  },
+  {
+   "id": "p2",
+   "nama": "Hendra Gunawan, M.Kom",
+   "nidn": "0403059003",
+   "prodi": "TI"
+  },
+  {
+   "id": "p3",
+   "nama": "Siti Nurhaliza, M.T",
+   "nidn": "0405069205",
+   "prodi": "TI"
+  },
+  {
+   "id": "p4",
+   "nama": "Dr. Dewi Sartika, M.T",
+   "nidn": "0402038902",
+   "prodi": "SIKC"
+  },
+  {
+   "id": "p5",
+   "nama": "Rina Marlina, M.T",
+   "nidn": "0404079104",
+   "prodi": "SIKC"
+  },
+  {
+   "id": "p6",
+   "nama": "Yoga Prasetya, M.Sc",
+   "nidn": "0406089306",
+   "prodi": "SIKC"
+  }
+ ],
+ "kelompok": [
+  {
+   "id": "k1",
+   "nama": "Kelompok 1 (TI)",
+   "tanggal": "2027-01-12",
+   "waktu": "08:00 - 10:00",
+   "ruang": "Lab Komputer 1",
+   "mahasiswaIds": [
+    "m1",
+    "m2",
+    "m6",
+    "m7",
+    "m12"
+   ],
+   "pembimbingId": "p1"
+  },
+  {
+   "id": "k2",
+   "nama": "Kelompok 2 (TI)",
+   "tanggal": "2027-01-14",
+   "waktu": "10:00 - 12:00",
+   "ruang": "Ruang Seminar A",
+   "mahasiswaIds": [
+    "m3",
+    "m13",
+    "m16",
+    "m17",
+    "m26"
+   ],
+   "pembimbingId": "p2"
+  },
+  {
+   "id": "k3",
+   "nama": "Kelompok 3 (TI)",
+   "tanggal": "2027-01-19",
+   "waktu": "13:00 - 15:00",
+   "ruang": "Lab Jaringan",
+   "mahasiswaIds": [
+    "m8",
+    "m11",
+    "m18",
+    "m21",
+    "m22"
+   ],
+   "pembimbingId": "p3"
+  },
+  {
+   "id": "k4",
+   "nama": "Kelompok 4 (SIKC)",
+   "tanggal": "2027-01-21",
+   "waktu": "08:00 - 10:00",
+   "ruang": "Ruang Seminar B",
+   "mahasiswaIds": [
+    "m4",
+    "m5",
+    "m9",
+    "m24"
+   ],
+   "pembimbingId": "p4"
+  },
+  {
+   "id": "k5",
+   "nama": "Kelompok 5 (SIKC)",
+   "tanggal": "2027-01-26",
+   "waktu": "10:00 - 12:00",
+   "ruang": "Lab Multimedia",
+   "mahasiswaIds": [
+    "m10",
+    "m15",
+    "m20"
+   ],
+   "pembimbingId": "p5"
+  },
+  {
+   "id": "k6",
+   "nama": "Kelompok 6 (SIKC)",
+   "tanggal": "2027-01-28",
+   "waktu": "13:00 - 15:00",
+   "ruang": "Ruang Sidang Jurusan",
+   "mahasiswaIds": [
+    "m14",
+    "m19",
+    "m25",
+    "m29",
+    "m30"
+   ],
+   "pembimbingId": "p6"
+  }
+ ]
+}

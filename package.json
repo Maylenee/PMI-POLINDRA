@@ -1,15 +1,16 @@
 {
-  "name": "rag-agent",
-  "version": "0.0.0",
+  "name": "pmi-polindra",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "RAG Agent: React + Vite + EdgeOne Makers + OpenAI Agents SDK (Python)",
+  "description": "Asisten PMI Politeknik Negeri Indramayu: React + Vite + EdgeOne Makers (OpenAI Agents SDK, Python RAG)",
   "scripts": {
     "dev": "vite",
     "dev:agents": "edgeone makers dev",
-    "build": "python3 public/prepare-rag/prepare_rag_data.py && vite build",
-    "preview": "vite preview",
-    "prepare-rag": "python3 public/prepare-rag/prepare_rag_data.py"
+    "prepare-rag": "python3 public/prepare-rag/prepare_rag_data.py",
+    "build": "npm run prepare-rag && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview"
   },
   "dependencies": {
     "leaflet": "^1.9.4",
@@ -20,8 +21,11 @@
     "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
+    "@types/leaflet": "^1.9.12",
+    "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
+    "typescript": "^5.6.0",
     "vite": "^8.0.6"
   }
 }

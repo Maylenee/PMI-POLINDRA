@@ -1,365 +1,99 @@
 #!/usr/bin/env python3
-"""
-prepare_rag_data.py — Scan the ./files/ directory and write RAG knowledge base
-data into the project's private data directory.
+"""Build the RAG knowledge base from the PDFs in ./files/.
 
-Run directly (no arguments needed):
-  cd public/prepare-rag
-  python3 prepare_rag_data.py
+    pip install -r public/prepare-rag/requirements.txt   # pypdf (+ openai for API embeddings)
+    python3 public/prepare-rag/prepare_rag_data.py
 
-Output directory layout (located at <project_root>/agents/_data/):
-  agents/_data/
-  ├── index.json                       ← Full document manifest (replaces listDocuments)
-  └── {docId}/
-      ├── meta.json                    ← Document metadata
-      ├── structure.json (optional)    ← PageIndex tree structure
-      └── pages/
-          ├── 1.txt
-          ├── 2.txt
-          └── ...
+For every PDF: extract text per page -> chunk -> embed -> write
+agents/_data/rag_doc_<docId>.json, plus a manifest agents/_data/rag_index.json.
+agents/_data/ is wiped and rebuilt on each run, so nothing is duplicated.
+This is the bundled fallback. With Turso configured, the admin panel manages the live knowledge base
+(the bundled documents are imported into Turso once, on first use).
 
-Input directory convention:
-  public/prepare-rag/
-  ├── files/
-  │   ├── annual-report-2025.pdf   ← Required
-  │   ├── annual-report-2025.json  ← Optional, PageIndex (same name as PDF)
-  │   └── ...
-  ├── prepare_rag_data.py
-  └── requirements.txt
-
-Execution flow:
-  1. Scan ./files/*.pdf, use filename (without extension) as doc_id
-  2. If a same-name .json exists, include it as PageIndex tree structure
-  3. Clear agents/_data/ and rebuild from scratch
-  4. Generate agents/_data/index.json as the runtime manifest
-
-⚠️ This directory is NOT exposed via express.static; it's only read by the server
-   (see agents/loader.js).
+Embeddings use the OpenAI-compatible gateway when AI_GATEWAY_API_KEY and
+AI_GATEWAY_BASE_URL are set, otherwise the local hashing embedder (offline).
+The core logic lives in agents/_rag.py and is loaded by path here, because the
+pip package `agents` shadows the project's agents/ folder.
 """
 
 import asyncio
-import json
-import re
+import importlib.util
 import shutil
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-# Allow importing the local `agents/` package for chunking + embeddings.
-# The project's agents/ folder shares its name with the pip `openai-agents`
-# package (imported as `agents`), so we register the local folder as the
-# `agents` package explicitly. This only affects this prepare process and does
-# not touch the EdgeOne runtime, which wires things up differently.
-PROJECT_ROOT = Path(__file__).parent.parent.parent
-AGENTS_DIR = PROJECT_ROOT / "agents"
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
+ROOT = Path(__file__).resolve().parent.parent.parent
+FILES_DIR = Path(__file__).resolve().parent / "files"
 
-import types  # noqa: E402
+spec = importlib.util.spec_from_file_location("rag_core", ROOT / "agents" / "_rag.py")
+rag = importlib.util.module_from_spec(spec)
+sys.modules["rag_core"] = rag
+spec.loader.exec_module(rag)
 
-_agents_pkg = types.ModuleType("agents")
-_agents_pkg.__path__ = [str(AGENTS_DIR)]  # type: ignore[attr-defined]
-sys.modules["agents"] = _agents_pkg
-
-# ── Configuration ────────────────────────────────────────────────────────────
-
-FILES_DIR = Path(__file__).parent / "files"
-
-# Script path: public/prepare-rag/prepare_rag_data.py
-# Data target: agents/_data/ (two levels up from this file to project root, then into agents/_data)
-PROJECT_ROOT = Path(__file__).parent.parent.parent
-AGENTS_DIR = PROJECT_ROOT / "agents"
-RAG_OUT_DIR = AGENTS_DIR / "_data"
+try:
+    from dotenv import load_dotenv
+    load_dotenv(ROOT / ".env")
+except ImportError:
+    pass
 
 
-# ── PDF Text Extraction ──────────────────────────────────────────────────────
-
-def load_pdf_reader():
-    """Import pypdf or PyPDF2; exit with error if neither is available."""
-    try:
-        from pypdf import PdfReader
-        return PdfReader
-    except ImportError:
-        pass
-    try:
-        from PyPDF2 import PdfReader
-        return PdfReader
-    except ImportError:
-        print("❌ Missing PDF dependency. Please run: pip install -r requirements.txt", file=sys.stderr)
-        sys.exit(1)
+def read_pdf(path: Path) -> dict[int, str]:
+    return rag.read_pdf_bytes(path.read_bytes())
 
 
-def extract_pages(pdf_path: Path, PdfReader) -> tuple[dict[int, str], int]:
-    """Extract text from each PDF page. Returns {page_number: text} and total page count."""
-    reader = PdfReader(str(pdf_path))
-    pages: dict[int, str] = {}
-    for i, page in enumerate(reader.pages):
-        try:
-            text = page.extract_text() or ""
-        except Exception as e:
-            print(f"    ⚠️  Page {i + 1} extraction failed: {e}", file=sys.stderr)
-            text = ""
-        pages[i + 1] = text.strip()
-    return pages, len(reader.pages)
+async def main() -> None:
+    pdfs = sorted(FILES_DIR.glob("*.pdf"))
+    if not pdfs:
+        sys.exit(f"No PDF files in {FILES_DIR}")
 
+    if rag.DATA_DIR.exists():
+        shutil.rmtree(rag.DATA_DIR)
+    rag.DATA_DIR.mkdir(parents=True)
+    # Seed for the first database fill (read by agents/_pmi.py).
+    shutil.copyfile(ROOT / "src" / "seed.json", rag.DATA_DIR / "pmi_seed.json")
 
-# ── doc_id Processing ────────────────────────────────────────────────────────
+    index, seen = [], set()
+    for pdf in pdfs:
+        doc_id = rag.doc_id_for(pdf.stem)
+        if doc_id in seen:
+            doc_id += f"_{len(seen)}"
+        seen.add(doc_id)
 
-def sanitize_doc_id(name: str) -> str:
-    """Convert filename to a valid doc_id (keep only alphanumerics, underscores, hyphens)."""
-    s = name.strip()
-    s = re.sub(r"[\s.]+", "_", s)
-    s = re.sub(r"[^\w\-]", "", s)
-    s = s.strip("_")
-    return s or "doc"
-
-
-# ── Write Single Document ────────────────────────────────────────────────────
-
-def write_document(
-    pdf_path: Path,
-    PdfReader,
-    doc_id: str,
-) -> dict:
-    """Write meta.json / structure.json / pages/{n}.txt for a single PDF. Returns index.json entry."""
-    print(f"\n  📄 {pdf_path.name}  →  doc_id: {doc_id}")
-
-    # 1. Extract PDF text
-    pages, page_count = extract_pages(pdf_path, PdfReader)
-    text_pages = sum(1 for t in pages.values() if t)
-    print(f"     Total {page_count} pages, {text_pages} pages with text")
-
-    # 2. Try loading same-name PageIndex JSON
-    index_path = pdf_path.with_suffix(".json")
-    index_data: dict = {}
-    if index_path.exists():
-        with open(index_path, "r", encoding="utf-8") as f:
-            index_data = json.load(f)
-        print(f"     Index: {index_path.name}  root: \u00ab{index_data.get('title', 'Untitled')}\u00bb")
-    else:
-        print(f"     Index: {index_path.name} not found, skipping structure.json")
-
-    doc_name = index_data.get("title") or pdf_path.stem
-
-    # 3. Prepare output directory
-    doc_dir = RAG_OUT_DIR / doc_id
-    pages_dir = doc_dir / "pages"
-    pages_dir.mkdir(parents=True, exist_ok=True)
-
-    # 4. Write meta.json
-    meta_payload = {
-        "doc_name":        doc_name,
-        "doc_description": index_data.get("summary", ""),
-        "type":            "pdf",
-        "page_count":      page_count,
-        "status":          "completed",
-        "created":         datetime.now(timezone.utc).isoformat(),
-    }
-    meta_path = doc_dir / "meta.json"
-    meta_text = json.dumps(meta_payload, ensure_ascii=False, indent=2)
-    meta_path.write_text(meta_text, encoding="utf-8")
-    meta_bytes = len(meta_text.encode("utf-8"))
-
-    # 5. Write structure.json (optional)
-    structure_bytes = 0
-    has_structure = bool(index_data)
-    if has_structure:
-        structure_text = json.dumps(index_data, ensure_ascii=False, indent=2)
-        (doc_dir / "structure.json").write_text(structure_text, encoding="utf-8")
-        structure_bytes = len(structure_text.encode("utf-8"))
-
-    # 6. Write page text (skip empty pages)
-    page_bytes = 0
-    written_pages = 0
-    skipped = 0
-    for page_num, text in pages.items():
-        if not text:
-            skipped += 1
-            continue
-        page_file = pages_dir / f"{page_num}.txt"
-        page_file.write_text(text, encoding="utf-8")
-        page_bytes += len(text.encode("utf-8"))
-        written_pages += 1
-
-    if skipped:
-        print(f"     Skipped {skipped} empty pages (image-only pages)")
-
-    total_bytes = meta_bytes + structure_bytes + page_bytes
-    print(
-        f"     Written: 1 meta + {'1' if has_structure else '0'} structure + "
-        f"{written_pages} pages  ({total_bytes / 1024:.1f} KB)"
-    )
-
-    return {
-        "docId":          doc_id,
-        "meta":           meta_payload,
-        "hasStructure":   has_structure,
-        "pages":          written_pages,
-        "metaBytes":      meta_bytes,
-        "structureBytes": structure_bytes,
-        "pageBytes":      page_bytes,
-        "totalBytes":     total_bytes,
-        # internal: raw pages for the vector-index stage
-        "_pages":         pages,
-    }
-
-
-# ── Vector Index (chunk + embed + blob) ───────────────────────────────────────
-
-async def build_vector_index(entries: list[dict]) -> dict:
-    """Chunk every document, embed the chunks, and persist a vector index.
-
-    The index is written through the same blob path the runtime uses
-    (`agents/_vectorstore`), which falls back to disk here in the prepare
-    script (no EdgeOne context.store yet). At deploy time the same keys are
-    read from `context.store`, so nothing changes on the read side.
-    """
-    from agents._embeddings import embed_batch
-    from agents._vectorstore import (
-        _blob_put,
-        _INDEX_KEY,
-        _DOC_KEY_PREFIX,
-        chunk_text,
-    )
-
-    index_docs: list[dict] = []
-    total_chunks = 0
-
-    for entry in entries:
-        doc_id = entry["docId"]
-        doc_name = entry["meta"].get("doc_name", doc_id)
-        pages = entry.get("_pages", {})
-
-        # 1. chunk
-        chunks: list[dict] = []
-        for page_num, text in pages.items():
-            for c in chunk_text(text, page_num):
-                chunks.append(c)
+        pages = read_pdf(pdf)
+        chunks = [c for n, t in pages.items() for c in rag.chunk_text(t, n)]
         if not chunks:
+            print(f"- {pdf.name}: no extractable text, skipped")
             continue
 
-        # 2. embed (batch)
-        texts = [c["text"] for c in chunks]
-        embeddings = await embed_batch(texts)
-
-        # 3. assemble doc payload
-        dim = len(embeddings[0]) if embeddings else 0
-        doc_payload = {
+        vectors, embedder = await rag.embed_texts([c["text"] for c in chunks])
+        rag.write_blob(rag.DOC_KEY + doc_id, {
             "docId": doc_id,
-            "doc_name": doc_name,
-            "dim": dim,
+            "doc_name": pdf.stem,
+            "dim": len(vectors[0]),
+            "embedder": embedder,
             "chunks": [
-                {
-                    "id": f"{doc_id}-{i}",
-                    "doc_id": doc_id,
-                    "page": c["page"],
-                    "text": c["text"],
-                    "embedding": embeddings[i],
-                }
+                {"id": f"{doc_id}-{i}", "page": c["page"], "text": c["text"], "embedding": vectors[i]}
                 for i, c in enumerate(chunks)
             ],
-        }
-        await _blob_put(_DOC_KEY_PREFIX + doc_id, doc_payload)
-
-        index_docs.append({
-            "docId": doc_id,
-            "doc_name": doc_name,
-            "chunk_count": len(chunks),
-            "dim": dim,
         })
-        total_chunks += len(chunks)
-        print(f"     Vectorized: {len(chunks)} chunks (dim={dim})")
+        index.append({
+            "docId": doc_id,
+            "doc_name": pdf.stem,
+            "pages": len(pages),
+            "chunks": len(chunks),
+            "dim": len(vectors[0]),
+            "embedder": embedder,
+            "bytes": pdf.stat().st_size,
+        })
+        print(f"- {pdf.name}: {len(pages)} pages, {len(chunks)} chunks ({embedder} embeddings)")
 
-    index_payload = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "documents": index_docs,
-    }
-    await _blob_put(_INDEX_KEY, index_payload)
-    return {"documents": len(index_docs), "chunks": total_chunks}
-
-
-# ── Main ─────────────────────────────────────────────────────────────────────
-
-def main() -> None:
-    print("=" * 60)
-    print("  RAG Data Generator  —  PageIndex")
-    print("=" * 60)
-
-    # Check files directory
-    if not FILES_DIR.exists():
-        print(f"❌ Directory does not exist: {FILES_DIR}", file=sys.stderr)
-        sys.exit(1)
-
-    pdf_files = sorted(FILES_DIR.glob("*.pdf"))
-    if not pdf_files:
-        print(f"⚠️  No PDF files found in {FILES_DIR}")
-        sys.exit(0)
-
-    print(f"\n📁 Scanning directory: {FILES_DIR}")
-    print(f"   Found {len(pdf_files)} PDF file(s):")
-    for p in pdf_files:
-        has_index = p.with_suffix(".json").exists()
-        marker = "  ✦" if has_index else "  ·"
-        print(f"{marker} {p.name}" + (" [has index]" if has_index else ""))
-
-    # Clear and rebuild output directory
-    if RAG_OUT_DIR.exists():
-        print(f"\n🗑️  Clearing old directory: {RAG_OUT_DIR}")
-        shutil.rmtree(RAG_OUT_DIR)
-    RAG_OUT_DIR.mkdir(parents=True, exist_ok=True)
-
-    # Load PDF parsing library
-    PdfReader = load_pdf_reader()
-
-    # Process each document
-    print("\n── Writing document content " + "─" * 33)
-    index_entries: list[dict] = []
-    used_ids: list[str] = []
-
-    for pdf_path in pdf_files:
-        doc_id = sanitize_doc_id(pdf_path.stem)
-        if doc_id in used_ids:
-            doc_id = f"{doc_id}_{len(used_ids)}"
-        used_ids.append(doc_id)
-
-        entry = write_document(pdf_path, PdfReader, doc_id)
-        index_entries.append(entry)
-
-    # Summary statistics
-    total_bytes = sum(e["totalBytes"] for e in index_entries)
-
-    # Write index.json (legacy page-based manifest, kept for compatibility)
-    index_payload = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "documents":    index_entries,
-    }
-    index_path = RAG_OUT_DIR / "index.json"
-    index_path.write_text(
-        json.dumps(index_payload, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-
-    # Build the semantic vector index (chunk + embed + blob) — the token-saving path.
-    print("\n── Building vector index " + "─" * 38)
-    vec_summary = asyncio.run(build_vector_index(index_entries))
-    print(
-        f"   Vector docs: {vec_summary['documents']}  "
-        f"chunks: {vec_summary['chunks']}"
-    )
-
-    print(f"\n── Summary " + "─" * 48)
-    print(f"   Documents:    {len(pdf_files)}")
-    print(f"   Total size:   {total_bytes / 1024:.1f} KB  ({total_bytes / 1024 / 1024:.2f} MB)")
-    print(f"   Output dir:   {RAG_OUT_DIR.relative_to(PROJECT_ROOT)}")
-    print(f"   Manifest:     {index_path.relative_to(PROJECT_ROOT)}")
-
-    print("\n" + "=" * 60)
-    print("  ✅ RAG data generation complete!")
-    print("=" * 60)
-    for doc_id in used_ids:
-        print(f"   doc_id: {doc_id}")
-    print()
+    rag.write_blob(rag.INDEX_KEY, {
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "documents": index,
+    })
+    print(f"Done: {len(index)} documents -> {rag.DATA_DIR.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())

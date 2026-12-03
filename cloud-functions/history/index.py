@@ -37,22 +37,21 @@ answer. They all share the same `run_id`. This handler:
 """
 
 import json
-import os
 import sys
 import time
 import traceback
 from http.server import BaseHTTPRequestHandler
 from typing import Any
 
-# EdgeOne loads each index.py as a top-level module without package context,
-# so the parent directory must be on sys.path to import sibling helpers.
-_PARENT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if _PARENT_DIR not in sys.path:
-    sys.path.insert(0, _PARENT_DIR)
 
-from _logger import create_logger  # noqa: E402
+class logger:  # minimal tagged logger
+    @staticmethod
+    def log(*a):
+        print("[history]", *a, flush=True)
 
-logger = create_logger("history")
+    @staticmethod
+    def error(*a):
+        print("[history] ERROR:", *a, file=sys.stderr, flush=True)
 
 
 def _read_body(rfile, headers) -> dict:
