@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { PRODI_LABEL, usePmiData, type Industri } from "../data";
 
@@ -62,7 +63,17 @@ export function MapView() {
     const pts = data.industri.filter((i) => i.lat && i.lng).map((i) => [i.lat, i.lng] as [number, number]);
     if (pts.length) m.fitBounds(pts, { padding: [40, 40], maxZoom: 11 });
     map.current = m;
-    return () => { m.remove(); map.current = null; };
+
+    // Kotak peta berubah ukuran setelah layout selesai (mode muat-satu-layar, resize jendela):
+    // hitung ulang ukuran supaya tile tidak bergeser atau keluar dari kotak.
+    const el = mapEl.current;
+    const ro = new ResizeObserver(() => m.invalidateSize());
+    ro.observe(el);
+    const raf = requestAnimationFrame(() => {
+      m.invalidateSize();
+      if (pts.length) m.fitBounds(pts, { padding: [40, 40], maxZoom: 11 });
+    });
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); m.remove(); map.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
 
@@ -87,7 +98,7 @@ export function MapView() {
   };
 
   return (
-    <div className="page page--fit">
+    <div className="page">
       <PageHead title="Sebaran Industri" lead={`${data.industri.length} industri mitra, ${data.mahasiswa.length} mahasiswa peserta PMI.`} />
       <div className="map-layout">
         <div className="card map-list">{group("eksisting", "Mitra eksisting")}{group("baru", "Mitra baru")}</div>
