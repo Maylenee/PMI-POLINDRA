@@ -8,7 +8,8 @@
     "dev": "vite",
     "dev:agents": "edgeone makers dev",
     "prepare-rag": "python3 public/prepare-rag/prepare_rag_data.py",
-    "build": "npm run prepare-rag && vite build",
+    "build": "vite build",
+    "build:full": "npm run prepare-rag && vite build",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview"
   },
